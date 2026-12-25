@@ -22,7 +22,8 @@ API = "https://api.github.com/repos/{}/issues/{}/comments".format(CFG["repo"], C
 
 def github(method="GET", payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
-    req = urllib.request.Request(API, data=data, method=method, headers={
+    url = API + ("?per_page=100&sort=created&direction=desc" if method == "GET" else "")
+    req = urllib.request.Request(url, data=data, method=method, headers={
         "Accept": "application/vnd.github+json",
         "Authorization": "Bearer " + CFG["github_token"],
         "X-GitHub-Api-Version": "2022-11-28",
@@ -76,7 +77,8 @@ class Handler(BaseHTTPRequestHandler):
             after = int(self.path.split("after=", 1)[1].split("&", 1)[0]) if "after=" in self.path else 0
             rows = github()
             messages = []
-            for row in rows:
+            fence = chr(96) * 3
+            for row in reversed(rows):
                 if int(row.get("id", 0)) <= after:
                     continue
                 body = row.get("body", "")
