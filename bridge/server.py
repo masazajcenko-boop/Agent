@@ -81,15 +81,12 @@ class Handler(BaseHTTPRequestHandler):
                 if int(row.get("id", 0)) <= after:
                     continue
                 body = row.get("body", "")
-                start = body.find("\`\`\`json")
+                marker = "AURORA_BRIDGE_JSON:"
+                start = body.find(marker)
                 if start < 0:
                     continue
-                start = body.find("\n", start) + 1
-                end = body.find("\`\`\`", start)
-                if end < 0:
-                    continue
                 try:
-                    msg = json.loads(body[start:end].strip())
+                    msg = json.loads(body[start + len(marker):].strip())
                 except Exception:
                     continue
                 if msg.get("aurora_bridge") == 1:
