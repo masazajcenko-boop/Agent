@@ -1,0 +1,7 @@
+{
+  "repo": "masazajcenko-boop/Agent",
+  "issue_number": 3,
+  "port": 8766,
+  "github_token": "PASTE_FINE_GRAINED_GITHUB_TOKEN_HERE",
+  "bridge_token": "REPLACE_WITH_A_LONG_RANDOM_LOCAL_TOKEN"
+}
