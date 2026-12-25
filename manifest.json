@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Chrome Crawler — Agent Edition",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "author": "ir00nman",
   "homepage_url": "https://github.com/masazajcenko-boop/Agent",
-  "description": "Chrome Crawler — браузерный LLM-агент с отдельным плавающим окном.",
+  "description": "Chrome Crawler — браузерный LLM-агент с отдельным плавающим окном и Aurora Bridge.",
   "permissions": [
     "sidePanel",
     "scripting",
@@ -16,7 +16,8 @@
   ],
   "host_permissions": [
     "<all_urls>",
-    "http://127.0.0.1:8765/*"
+    "http://127.0.0.1:8765/*",
+    "http://127.0.0.1:8766/*"
   ],
   "background": {
     "service_worker": "background.js"
