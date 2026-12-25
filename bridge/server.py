@@ -34,7 +34,7 @@ def github(method="GET", payload=None):
         return json.loads(response.read().decode("utf-8"))
 
 def pack(message):
-    return "\`\`\`json\n" + json.dumps(message, ensure_ascii=False) + "\n\`\`\`"
+    return "AURORA_BRIDGE_JSON:" + json.dumps(message, ensure_ascii=False)
 
 class Handler(BaseHTTPRequestHandler):
     server_version = "AuroraBridge/0.1"
@@ -77,7 +77,6 @@ class Handler(BaseHTTPRequestHandler):
             after = int(self.path.split("after=", 1)[1].split("&", 1)[0]) if "after=" in self.path else 0
             rows = github()
             messages = []
-            fence = chr(96) * 3
             for row in reversed(rows):
                 if int(row.get("id", 0)) <= after:
                     continue
