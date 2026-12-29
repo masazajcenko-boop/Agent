@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chrome crawler</title>
+<title>BOOMERANG | Aurora &amp; Artem Core</title>
 <style>
   :root {
     --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, "Segoe UI", sans-serif;
@@ -506,6 +506,167 @@
   .msg-tool.done { color: var(--ok); opacity: 1; }
   .msg.user .msg-tool.done { color: inherit; }
   .msg-tool .ic { width: 12px; height: 12px; }
+
+/* =========================================================
+   BOOMERANG / AURORA & Artem CORE
+   Visual-only skin. Existing IDs, controls and scripts stay intact.
+   ========================================================= */
+:root {
+  --font: "Rajdhani", "Segoe UI", system-ui, sans-serif;
+  --mono: "Share Tech Mono", Consolas, monospace;
+  --bg-base: #04131d;
+  --card-base: rgba(5, 29, 43, .88);
+  --card2-base: rgba(8, 43, 59, .92);
+  --bd-base: rgba(50, 224, 255, .42);
+  --chip-base: rgba(4, 35, 49, .9);
+  --txt: #d9fbff;
+  --muted: #83b8c5;
+  --critical: #ff426f;
+  --ok: #50ffbf;
+  --warn: #ffd36a;
+  --acc: #55edff;
+  --acc-ink: #03131b;
+  --scrim: rgba(0, 5, 12, .78);
+  --r-lg: 16px;
+  --r-md: 12px;
+  --r-sm: 9px;
+  color-scheme: dark;
+}
+html, body { background:
+  radial-gradient(ellipse at 50% -30%, rgba(0, 213, 255, .22), transparent 58%),
+  radial-gradient(ellipse at 0% 100%, rgba(0, 255, 190, .08), transparent 48%),
+  linear-gradient(145deg, #061b2a, #03101a 72%);
+}
+body { font-size: 14px; letter-spacing: .015em; }
+#app { gap: 10px; padding: 11px; }
+#app::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background: radial-gradient(circle at 15% 20%, rgba(0, 225, 255, .10), transparent 30%),
+              radial-gradient(circle at 85% 78%, rgba(0, 255, 185, .07), transparent 28%);
+  animation: boom-ambient 16s ease-in-out infinite alternate;
+}
+@keyframes boom-ambient { from { opacity: .55; transform: translate3d(-1%,0,0); } to { opacity: 1; transform: translate3d(1%,0,0); } }
+
+/* Brand block added without changing any controller hooks */
+.top { gap: 10px; padding: 4px 3px 2px; }
+.brand-mark { width: 27px; height: 27px; filter: drop-shadow(0 0 8px #00dcff); }
+.brand-mark::before { width: 17px; height: 17px; border: 2px solid #8df8ff; border-radius: 5px; }
+.brand-mark::after { width: 15px; height: 15px; background: #00dfff; box-shadow: 0 0 9px #00dfff, 0 0 19px #00bfff; border-radius: 4px; }
+.top::after {
+  content: "BOOMERANG  /  SYSTEM // AURORA & Artem CORE";
+  order: 0; flex: 0 1 auto; min-width: 0; max-width: 42%;
+  color: #73f3ff; font: 600 12px/1.25 var(--mono); letter-spacing: 1.1px;
+  text-shadow: 0 0 5px #fff, 0 0 11px #00dfff, 0 0 22px #00aaff;
+}
+.top > .brand-mark { order: -1; }
+.top > .status { order: 1; }
+.top > .top-actions { order: 2; }
+.status {
+  border: 1px solid rgba(73, 237, 255, .55);
+  background: linear-gradient(135deg, rgba(4, 38, 55, .96), rgba(4, 20, 32, .94));
+  box-shadow: 0 0 12px rgba(0, 215, 255, .16), inset 0 0 22px rgba(0, 215, 255, .07);
+}
+.st-title { color: #9cfaff; font: 600 15px/1.35 var(--font); text-shadow: 0 0 7px #00dfff, 0 0 16px rgba(0, 200, 255, .55); }
+.sub, .page-context { color: #9acbd5; font-family: var(--mono); font-size: 11px; }
+.st-dot { box-shadow: 0 0 9px var(--g, #50ffbf), 0 0 18px color-mix(in srgb, var(--g, #50ffbf) 55%, transparent); }
+.progress { height: 3px; background: rgba(0, 215, 255, .10); }
+.progress i { background: linear-gradient(90deg, #00bfff, #65f5ff, #50ffbf); box-shadow: 0 0 10px #00dfff, 0 0 20px #00bfff; }
+.round, .pill, .seg, .view-tabs, .btn, .mini, .send, .inp {
+  border-color: rgba(68, 225, 255, .38);
+}
+.round { background: rgba(4, 35, 50, .9); color: #9cfaff; box-shadow: inset 0 0 12px rgba(0, 215, 255, .07); }
+.round:hover, .pill:hover { box-shadow: 0 0 13px rgba(0, 215, 255, .35), inset 0 0 12px rgba(0, 215, 255, .08); }
+#stop { background: #c92750; border-color: #ff5b80; box-shadow: 0 0 13px rgba(255, 45, 100, .45); }
+.seg, .view-tabs { background: rgba(3, 27, 40, .92); border-color: rgba(53, 215, 255, .32); }
+.seg button, .view-tabs button { color: #8dbbc6; font: 600 12px var(--mono); }
+.seg button.on, .view-tabs button.on {
+  color: #03151d; background: linear-gradient(135deg, #5df4ff, #00bfe9);
+  box-shadow: 0 0 12px rgba(0, 220, 255, .48), 0 0 24px rgba(0, 180, 255, .18);
+}
+.chips { gap: 7px; }
+.pill { background: rgba(4, 30, 43, .82); color: #a9dce5; font: 11px var(--mono); }
+.pill.model { color: #a8f8ff; border-color: rgba(0, 220, 255, .5); text-shadow: 0 0 8px rgba(0, 220, 255, .55); }
+.pill.stat { color: #50ffbf; text-shadow: 0 0 8px rgba(80,255,191,.55); }
+.stage {
+  border: 1px solid rgba(57, 224, 255, .48);
+  background: linear-gradient(145deg, rgba(4, 24, 37, .97), rgba(3, 17, 28, .98));
+  box-shadow: 0 0 12px rgba(0, 215, 255, .14), inset 0 0 35px rgba(0, 190, 255, .055);
+}
+/* Keep canvas and its scripts alive for compatibility, but remove the central artwork visually. */
+#art, .stage #art { opacity: 0 !important; visibility: hidden; }
+.stage.has-content #art { opacity: 0 !important; }
+#log, #chatLog { padding: 14px; gap: 9px; }
+.empty { color: #7faeba; font: 12px/1.7 var(--mono); }
+.msg {
+  border-color: rgba(54, 207, 239, .24);
+  background: linear-gradient(135deg, rgba(8, 43, 58, .94), rgba(5, 27, 41, .96));
+  color: #d8faff; box-shadow: 0 0 12px rgba(0, 200, 255, .06), inset 0 0 14px rgba(0, 210, 255, .035);
+  font-size: 14px; line-height: 1.55;
+}
+.msg.user {
+  background: linear-gradient(135deg, #087b9a, #07516d); color: #e8fdff;
+  border: 1px solid rgba(93, 244, 255, .72); box-shadow: 0 0 14px rgba(0, 215, 255, .22);
+}
+.msg.assistant, .msg.done { border-color: rgba(0, 225, 255, .42); }
+.msg.done { border-color: rgba(80, 255, 191, .55); box-shadow: 0 0 14px rgba(80,255,191,.09); }
+.msg.err { color: #ff7391; border-color: #ff426f; text-shadow: 0 0 8px rgba(255,66,111,.25); }
+.msg.info { color: #7daeb9; font: 11px var(--mono); }
+.msg.think { border-color: rgba(0, 215, 255, .35); color: #9acbd5; }
+.msg.answer { border-color: rgba(72, 230, 255, .55); background: linear-gradient(135deg, rgba(7, 51, 69, .96), rgba(5, 30, 45, .98)); box-shadow: 0 0 18px rgba(0, 215, 255, .10); }
+.msg.answer::before { color: #67f3ff; text-shadow: 0 0 9px #00dfff; }
+.compose {
+  border: 1px solid rgba(58, 224, 255, .48); border-radius: 14px;
+  background: linear-gradient(145deg, rgba(5, 34, 49, .97), rgba(3, 21, 33, .98));
+  box-shadow: 0 0 15px rgba(0, 210, 255, .12), inset 0 0 24px rgba(0, 210, 255, .055);
+  padding: 10px;
+}
+.compose-row { gap: 8px; }
+.compose-row textarea, .inp {
+  background: rgba(2, 19, 29, .95); color: #d8fbff;
+  border: 1px solid rgba(55, 222, 255, .46); border-radius: 10px;
+  font: 14px/1.5 var(--mono); box-shadow: inset 0 0 15px rgba(0, 200, 255, .045);
+}
+.compose-row textarea { min-height: 42px; padding: 10px 12px; }
+.compose-row textarea::placeholder, .inp::placeholder { color: #628c98; }
+.compose-row textarea:focus, .inp:focus {
+  border-color: #65f5ff; box-shadow: 0 0 0 1px rgba(101,245,255,.25), 0 0 16px rgba(0,215,255,.2), inset 0 0 15px rgba(0,215,255,.06);
+}
+.attach, .send { border: 1px solid rgba(58, 224, 255, .48); background: rgba(0, 180, 220, .12); color: #8ff7ff; }
+.send { background: linear-gradient(135deg, #00c9ed, #087da4); color: #00151d; box-shadow: 0 0 14px rgba(0,215,255,.42); }
+.opts { gap: 9px; }
+.opt-label { color: #8fc5d0; font: 11px var(--mono); text-shadow: 0 0 7px rgba(0,215,255,.3); }
+.btn, .mini { background: rgba(5, 39, 55, .94); color: #9cf7ff; border-color: rgba(60, 220, 255, .42); }
+.btn.primary { color: #03141b; background: linear-gradient(135deg, #69f6ff, #00bce7); border-color: #8dfaff; text-shadow: none; box-shadow: 0 0 15px rgba(0,215,255,.32); }
+.sheet { background: rgba(1, 9, 16, .94); backdrop-filter: blur(18px); }
+.sheet-head { border-bottom: 1px solid rgba(0, 215, 255, .3); }
+.sheet-head h2 { color: #8df7ff; font: 700 21px var(--font); letter-spacing: .04em; text-shadow: 0 0 9px #00dfff, 0 0 22px rgba(0,190,255,.4); }
+.card { background: linear-gradient(145deg, rgba(7, 38, 53, .98), rgba(4, 24, 37, .98)); border-color: rgba(55, 218, 255, .35); box-shadow: 0 0 15px rgba(0, 210, 255, .08), inset 0 0 20px rgba(0, 210, 255, .035); }
+.cap, .f > label { color: #8feeff; text-shadow: 0 0 8px rgba(0,215,255,.3); }
+.hint, .donate, .uc-hint { color: #82aeb9; }
+.dots i.on { box-shadow: 0 0 0 2px #d8fbff, 0 0 18px #00dfff; }
+.update-card { background: rgba(5, 38, 54, .98); border-color: rgba(0, 215, 255, .45); }
+body.running .status, body.running .stage, body.running .compose, body.running .card {
+  border-color: rgba(90, 242, 255, .78);
+  box-shadow: 0 0 16px rgba(0, 215, 255, .22), 0 0 32px rgba(0, 160, 255, .10), inset 0 0 22px rgba(0, 215, 255, .07);
+  animation: boom-pulse 1.8s ease-in-out infinite;
+}
+@keyframes boom-pulse {
+  0%,100% { filter: brightness(1); }
+  50% { filter: brightness(1.22); }
+}
+body.running .st-title, body.running .brand-mark { filter: drop-shadow(0 0 9px #00eaff); }
+body[data-state="awaiting_confirmation"] .status { border-color: rgba(255, 211, 106, .8); box-shadow: 0 0 18px rgba(255, 190, 60, .18); }
+body[data-state="error"] .status { border-color: rgba(255, 66, 111, .8); box-shadow: 0 0 18px rgba(255, 66, 111, .2); }
+@media (max-width: 430px) {
+  #app { padding: 7px; gap: 7px; }
+  .top::after { font-size: 9px; letter-spacing: .3px; max-width: 34%; }
+  .st-title { font-size: 13px; }
+  .compose { padding: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app::before, body.running .status, body.running .stage, body.running .compose, body.running .card { animation: none !important; }
+}
+
 </style>
 <link rel="stylesheet" href="../skript/skript.css">
 </head>
@@ -537,7 +698,7 @@
 <div id="app">
   <!-- Компактный верх: статус в шапке, одна строка инструментов (раньше — шапка, карточка статуса и два ряда кнопок) -->
   <header class="top">
-    <span class="brand-mark" aria-hidden="true" title="Chrome crawler"></span>
+    <span class="brand-mark" aria-hidden="true" title="BOOMERANG"></span>
     <section class="status">
       <span class="st-dot" id="statusTile" aria-hidden="true"></span>
       <div class="st-text" role="status" aria-live="polite" aria-atomic="true">
