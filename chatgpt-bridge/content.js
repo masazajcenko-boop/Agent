@@ -46,6 +46,16 @@
     };
   }
 
+  function seedExistingMessages() {
+    // Existing chat history is not a task queue. Mark already-rendered task IDs
+    // as seen so reloading the tab cannot replay old assistant instructions.
+    for (const code of document.querySelectorAll('pre code.language-aurora-task')) {
+      if (!isAssistantMessage(code)) continue;
+      const task = parseTask(code);
+      if (task) sentTaskIds.add(task.task_id);
+    }
+  }
+
   async function inspect(root) {
     const candidates = [];
     if (root instanceof Element && root.matches('pre code.language-aurora-task')) {
@@ -83,13 +93,24 @@
     for (const mutation of mutations) {
       for (const node of mutation.addedNodes) {
         if (node.nodeType === Node.ELEMENT_NODE) void inspect(node);
+        else if (node.nodeType === Node.TEXT_NODE && node.parentElement) {
+          // ChatGPT may stream JSON into an already-created code element.
+          void inspect(node.parentElement);
+        }
+      }
+      if (mutation.type === 'characterData' && mutation.target.parentElement) {
+        void inspect(mutation.target.parentElement);
       }
     }
   });
 
   function start() {
-    void inspect(document);
-    observer.observe(document.documentElement, { childList: true, subtree: true });
+    seedExistingMessages();
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
     console.info('[Aurora Bridge] ChatGPT Web observer ready (explicit aurora-task blocks only).');
   }
 
