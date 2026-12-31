@@ -14,6 +14,8 @@ from starlette.applications import Starlette
 from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 
+from gateway import gateway_routes
+
 RAG_BASE_URL = os.environ.get("AURORA_RAG_URL", "http://127.0.0.1:8765").rstrip("/")
 REQUEST_TIMEOUT = float(os.environ.get("AURORA_RAG_TIMEOUT", "5"))
 MAX_SAVE_CHARS = 6000
@@ -185,6 +187,7 @@ def create_app():
         routes=[
             Route("/", home),
             Route("/mcp", McpEndpoint(), methods=["GET", "POST", "DELETE"]),
+            *gateway_routes(),
         ],
     )
 
