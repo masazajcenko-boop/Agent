@@ -22,9 +22,9 @@
       task.schema === 'aurora.task.v1' &&
       typeof task.task_id === 'string' &&
       /^[a-zA-Z0-9._:-]{8,128}$/.test(task.task_id) &&
-      typeof task.instruction === 'string' &&
-      task.instruction.trim().length > 0 &&
-      task.instruction.length <= MAX_TASK_LENGTH;
+      ((typeof task.instruction === 'string' && task.instruction.trim().length > 0) ||
+       (typeof task.action === 'string' && task.action.length > 0 &&
+        task.payload && typeof task.payload === 'object' && !Array.isArray(task.payload)));
   }
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -41,7 +41,11 @@
       if (!input || !run) throw new Error('BOOMERANG_TASK_CONTROLS_NOT_FOUND');
 
       // The task enters through the same UI path as a user-submitted instruction.
-      input.value = task.instruction.trim();
+      const instruction = typeof task.instruction === 'string' && task.instruction.trim()
+        ? task.instruction.trim()
+        : `Выполни действие "${task.action}" со следующими параметрами:\\n${JSON.stringify(task.payload, null, 2)}`;
+      if (instruction.length > MAX_TASK_LENGTH) throw new Error('TASK_TOO_LARGE');
+      input.value = instruction;
       input.dispatchEvent(new Event('input', { bubbles: true }));
       recent.add(task.task_id);
       run.click();
