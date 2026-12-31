@@ -71,6 +71,7 @@ The local Gateway HTTP routes are now mounted beside MCP on port 8787:
 - `GET /bridge/health`: authenticated health and queue counts.
 - `POST /bridge/tasks`: submit an explicit `aurora.task.v1` envelope.
 - `GET /bridge/tasks/claim`: lease the next queued task to an idle BOOMERANG panel.
+- `POST /bridge/tasks/{task_id}/heartbeat`: renew the active task lease while BOOMERANG is executing.
 - `POST /bridge/tasks/{task_id}/result`: store completion, error, or cancellation.
 - `GET /bridge/tasks/{task_id}`: inspect a task and its result.
 
