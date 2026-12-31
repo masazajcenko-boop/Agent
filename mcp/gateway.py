@@ -171,6 +171,22 @@ async def task_result(request: Request) -> JSONResponse:
     return JSONResponse({"ok": True, "task_id": task_id, "status": body["status"]})
 
 
+async def heartbeat(request: Request) -> JSONResponse:
+    if not _authorized(request):
+        return _json_error("UNAUTHORIZED", 401)
+    task_id = request.path_params["task_id"]
+    now = time.time()
+    with sqlite3.connect(DB_PATH) as db:
+        cur = db.execute(
+            "UPDATE tasks SET lease_until=?, updated_at=? WHERE task_id=? AND status='leased'",
+            (now + LEASE_SECONDS, now, task_id),
+        )
+        db.commit()
+    if cur.rowcount == 0:
+        return _json_error("TASK_NOT_LEASED", 409)
+    return JSONResponse({"ok": True, "task_id": task_id, "lease_seconds": LEASE_SECONDS})
+
+
 async def get_task(request: Request) -> JSONResponse:
     if not _authorized(request):
         return _json_error("UNAUTHORIZED", 401)
@@ -203,6 +219,7 @@ def gateway_routes() -> list[Route]:
         Route("/bridge/health", health, methods=["GET"]),
         Route("/bridge/tasks", submit_task, methods=["POST"]),
         Route("/bridge/tasks/claim", claim_task, methods=["GET"]),
+        Route("/bridge/tasks/{task_id}/heartbeat", heartbeat, methods=["POST"]),
         Route("/bridge/tasks/{task_id}/result", task_result, methods=["POST"]),
         Route("/bridge/tasks/{task_id}", get_task, methods=["GET"]),
     ]
