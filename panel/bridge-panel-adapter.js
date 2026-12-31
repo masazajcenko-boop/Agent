@@ -15,6 +15,7 @@
   let activeTask = null;
   let token = '';
   let polling = false;
+  let heartbeatTimer = null;
   let warnedNoToken = false;
 
   function validEnvelope(task) {
@@ -76,11 +77,17 @@
     input.dispatchEvent(new Event('input', { bubbles: true }));
     recent.add(task.task_id);
     activeTask = task;
+    if (heartbeatTimer) clearInterval(heartbeatTimer);
+    heartbeatTimer = setInterval(() => {
+      gatewayRequest('/bridge/tasks/' + encodeURIComponent(task.task_id) + '/heartbeat', { method: 'POST' })
+        .catch((e) => console.warn('[Aurora Gateway] Lease heartbeat failed:', e.message || e));
+    }, 20000);
     run.click();
     return { accepted: true, task_id: task.task_id, state: 'submitted_to_existing_ui' };
   }
 
   async function sendResult(task, status, result = {}, error = '') {
+    if (heartbeatTimer) { clearInterval(heartbeatTimer); heartbeatTimer = null; }
     try {
       await gatewayRequest('/bridge/tasks/' + encodeURIComponent(task.task_id) + '/result', {
         method: 'POST',
