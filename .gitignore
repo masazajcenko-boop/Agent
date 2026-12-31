@@ -1,0 +1,5 @@
+# Local Aurora Gateway secrets and queue database
+mcp/data/bridge-token.txt
+mcp/data/aurora_gateway.sqlite3
+mcp/data/aurora_gateway.sqlite3-shm
+mcp/data/aurora_gateway.sqlite3-wal
