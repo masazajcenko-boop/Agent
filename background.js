@@ -1,3 +1,5 @@
+importScripts('chatgpt-bridge/worker.js');
+
 // Боковая панель остаётся доступной по иконке расширения.
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(console.error);
 
