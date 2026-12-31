@@ -2770,6 +2770,17 @@ async function runTask() {
     }
     if (pendingHints.length) log('info', 'Последняя подсказка пришла после завершения задачи. Отправьте её ещё раз как новую задачу.');
     pendingHints = [];
+    // Notify the Aurora panel adapter after the existing task loop has fully settled.
+    const answerNode = document.querySelector('#chatLog .msg.answer:last-child');
+    const errorNode = document.querySelector('#log .msg.err:last-child');
+    window.dispatchEvent(new CustomEvent('aurora:task-finished', {
+      detail: {
+        status: outcome === 'error' || outcome === 'limit' ? 'error' : 'done',
+        outcome: outcome || 'unknown',
+        result: { text: (answerNode?.innerText || '').slice(0, 8000) },
+        error: (errorNode?.innerText || '').slice(0, 1000)
+      }
+    }));
   }
 }
 
