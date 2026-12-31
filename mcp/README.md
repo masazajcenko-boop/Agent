@@ -64,6 +64,34 @@ The first launch creates an isolated Python virtual environment in this director
 
 If the Python launcher selects an incompatible free-threaded build, create the venv with the regular Python 3.13 interpreter instead. Do not change or recreate the A-RAG environment or database.
 
+## Local Aurora Gateway task queue
+
+The local Gateway HTTP routes are now mounted beside MCP on port 8787:
+
+- `GET /bridge/health`: authenticated health and queue counts.
+- `POST /bridge/tasks`: submit an explicit `aurora.task.v1` envelope.
+- `GET /bridge/tasks/claim`: lease the next queued task to an idle BOOMERANG panel.
+- `POST /bridge/tasks/{task_id}/result`: store completion, error, or cancellation.
+- `GET /bridge/tasks/{task_id}`: inspect a task and its result.
+
+The queue uses a separate SQLite file at `mcp/data/aurora_gateway.sqlite3`; it does not open, replace, or migrate A-RAG's `rag.sqlite3`. A random bearer token is generated locally on first startup and printed in the MCP console. The token file is `mcp/data/bridge-token.txt` and is ignored by Git.
+
+### Pair the extension once
+
+1. Start A-RAG, then restart the MCP server so the Gateway routes are loaded.
+2. Copy the bearer token printed by the MCP console.
+3. Open the BOOMERANG floating window and its DevTools Console.
+4. Run this command, replacing the placeholder with the local token:
+
+```js
+chrome.storage.local.set({ auroraBridgeToken: "PASTE_LOCAL_TOKEN_HERE" });
+```
+
+5. Reload the updated unpacked BOOMERANG extension and reopen its floating window. The panel will poll the local queue while visible and idle.
+6. Reload `https://chatgpt.com` after updating the extension. Only new assistant code blocks explicitly labelled `aurora-task` are considered; existing chat history is not replayed.
+
+The current panel reports task completion to the Gateway. Automatic insertion of results back into the ChatGPT conversation is a separate return-channel phase and is not claimed as complete yet.
+
 ## Planned BOOMERANG / Bridge tools
 
 Read-only first:
