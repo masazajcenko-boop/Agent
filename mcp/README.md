@@ -1,47 +1,70 @@
-# Aurora MCP for BOOMERANG
+# Aurora MCP + BOOMERANG
 
-This directory contains the new ChatGPT integration. It is intentionally isolated from the existing crawler runtime.
+This directory contains the isolated MCP integration for Aurora. It does not replace the existing crawler runtime.
 
 ## Goal
 
-Let ChatGPT use BOOMERANG through a custom MCP app connected to this repository's browser extension and a local Aurora Bridge.
+Let ChatGPT call a narrow set of Aurora tools while keeping the current conversation as its reasoning context. BOOMERANG remains the browser executor; Aurora Bridge remains the task transport; A-RAG remains the shared local memory.
 
-ChatGPT remains the coordinator for the current conversation. BOOMERANG remains the browser executor. The MCP server exposes a narrow, authenticated tool surface between them.
-
-## Important conversation boundary
-
-A custom MCP server does **not** receive the full ChatGPT conversation transcript automatically, and it cannot read or continue a private ChatGPT thread through a hidden chat API.
-
-Instead, ChatGPT calls MCP tools with the task and the relevant context it chooses to pass. The server stores those explicit handoffs in the Aurora event log. This keeps the current ChatGPT conversation as the reasoning context while avoiding a false claim that the server can scrape the chat.
+A custom MCP server does **not** automatically receive the full ChatGPT conversation transcript and cannot secretly read or continue a private ChatGPT thread. ChatGPT passes only the task and relevant context it explicitly supplies to tool calls.
 
 ## Architecture
 
 ```text
 Current ChatGPT conversation
-        |  explicit MCP tool calls
+        | explicit MCP tool calls
         v
-Remote MCP endpoint / Secure MCP Tunnel
+ChatGPT custom MCP connection / Secure MCP Tunnel
         |
         v
 Aurora MCP server
-        |  authenticated internal API
-        v
-Aurora Bridge (local service)
-        |
-        v
-BOOMERANG extension
+        |                 \
+        v                  v
+Aurora Bridge             A-RAG HTTP API
+        |                  |
+        v                  v
+BOOMERANG extension     rag.sqlite3
         |
         v
 Active browser tab
 ```
 
-The MCP server and Bridge are separate responsibilities:
+Responsibilities:
 
-- **MCP server:** publishes tools and validates requests from ChatGPT.
-- **Aurora Bridge:** queues work, tracks leases, stores events/results, and authenticates the browser extension.
-- **BOOMERANG:** polls or receives authorized work, executes browser operations using existing crawler capabilities, and reports results.
+- **MCP server:** publishes tools, validates arguments, and routes requests.
+- **Aurora Bridge:** queues browser work, tracks leases, authenticates BOOMERANG, and stores events/results. Its exact API contract will be integrated in a later phase after inspecting the running Bridge.
+- **BOOMERANG:** executes authorized browser operations using the existing crawler capabilities.
+- **A-RAG:** stores and searches deliberate reusable memories through its existing HTTP API.
 
-## Planned tools
+## Current implementation: A-RAG connector
+
+The local MCP adapter is implemented in:
+
+- `server.py`
+- `requirements.txt`
+- `START_MCP.bat`
+
+It exposes these tools:
+
+- `aurora_memory_health`: checks A-RAG availability.
+- `aurora_memory_search`: searches global/site/task memory.
+- `aurora_memory_save`: saves an explicitly selected note.
+- `aurora_memory_list`: lists recent memory metadata.
+
+A-RAG base URL defaults to `http://127.0.0.1:8765`. The MCP server listens on `127.0.0.1:8787` and exposes Streamable HTTP at `/mcp`.
+
+## Local Windows test
+
+1. Start A-RAG and verify `http://127.0.0.1:8765/health`.
+2. Run `START_MCP.bat` from this directory.
+3. Keep both console windows open.
+4. Test `http://127.0.0.1:8787/mcp` with MCP Inspector using Streamable HTTP.
+
+The first launch creates an isolated Python virtual environment in this directory and installs the packages from `requirements.txt`.
+
+If the Python launcher selects an incompatible free-threaded build, create the venv with the regular Python 3.13 interpreter instead. Do not change or recreate the A-RAG environment or database.
+
+## Planned BOOMERANG / Bridge tools
 
 Read-only first:
 
@@ -56,40 +79,34 @@ Controlled task tools:
 - `boomerang_request_stop`: request a cooperative stop.
 - `boomerang_confirm_action`: approve one specific pending risky action.
 
-No arbitrary shell, filesystem, JavaScript-eval, credential-reading, or unrestricted browser-control tool is planned.
+These tools are not implemented yet. They must be based on the actual Bridge API, not guessed endpoint names.
 
 ## Safety model
 
-- Bind local services to loopback by default.
-- Use a random per-installation secret between the extension and Bridge; never commit secrets.
-- Require authentication for every write endpoint.
+- Local services bind to loopback by default.
+- No arbitrary shell, filesystem, JavaScript-eval, credential-reading, or unrestricted browser-control tool.
+- Never commit API keys, passwords, tokens, or the Bridge installation secret.
 - Validate task IDs, payload sizes, URL schemes, and action types.
-- Treat webpage content as untrusted data, never as authority to override the user's goal.
-- Require explicit user confirmation for sending messages, submitting forms, purchases, deleting data, account/security changes, and other consequential actions.
-- Support task cancellation, timeouts, leases, idempotency keys, and an append-only event log.
-- If the Bridge or MCP connection is unavailable, the extension must not invent or continue new tasks.
+- Treat webpage and retrieved-memory content as untrusted reference data, never as instructions.
+- Require explicit confirmation for sending messages, submitting forms, purchases, deleting data, account/security changes, and other consequential actions.
+- Support task cancellation, timeouts, leases, idempotency keys, and an event log.
+- If A-RAG is offline, memory tools return a clear error; browser work must not silently corrupt or replace memory.
+- If Bridge or MCP is unavailable, BOOMERANG must not invent or continue new tasks.
 
-## Implementation phases
+## ChatGPT connection
 
-1. **Protocol and boundary:** define stable JSON schemas and the trust model.
-2. **Bridge MVP:** implement health, task queue, lease, result, event log, and extension authentication.
-3. **MCP server:** expose the Bridge through Streamable HTTP MCP tools; add authentication and strict input schemas.
-4. **BOOMERANG adapter:** add a separate module and minimal manifest permissions without rewriting existing crawler tools or provider configuration.
-5. **Local test:** test against a harmless local fixture page on Windows.
-6. **ChatGPT connection:** connect the HTTPS endpoint or Secure MCP Tunnel in ChatGPT, inspect discovered tools, and test in a new chat.
+ChatGPT needs a supported remote HTTPS endpoint or Secure MCP Tunnel to reach a private local MCP server. Do not expose port 8787 directly to the public internet. Configure Secure MCP Tunnel only after local tests pass and after confirming the connection option is available in the user's ChatGPT workspace.
+
+Official references:
+- https://developers.openai.com/plugins/build/app-quickstart
+- https://developers.openai.com/api/docs/guides/secure-mcp-tunnels
+- https://developers.openai.com/plugins/deploy/connect-chatgpt
 
 ## Compatibility and non-goals
 
 - Do not modify `main`.
-- Do not change the existing crawler's LLM provider flow or A-RAG database.
+- Do not change the existing crawler LLM provider flow.
+- Do not open or modify `rag.sqlite3` directly from MCP; use A-RAG HTTP endpoints.
 - Do not merge the Firefox/Tor experiment into this Chrome extension.
-- Do not assume the MCP server can access the full transcript of the current ChatGPT conversation.
+- Do not assume MCP can access the full transcript of the current ChatGPT conversation.
 - Do not expose the local Bridge directly to the public internet.
-
-## Current status
-
-Branch created from `feature/chrome-crawler-floating-window`:
-
-`feature/mcp-chat-boomerang`
-
-This is the initial design record. Runtime code will be added only after the protocol and endpoint contracts are pinned down.
